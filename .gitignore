@@ -1,0 +1,8 @@
+# Raw NHANES data files (downloaded by the program)
+*.xpt
+*.sas7bdat
+*.sas7bcat
+
+# System files
+.DS_Store
+Thumbs.db
