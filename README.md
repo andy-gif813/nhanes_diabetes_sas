@@ -132,7 +132,7 @@ nhanes-diabetes-sas/
 ## Author
 
 **Che-An (Andy) Chou**
-MSc Applied Bioinformatics (Distinction), King's College London
+chouchean813@gmail.com
 
 ---
 
