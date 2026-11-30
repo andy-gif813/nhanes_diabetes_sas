@@ -20,6 +20,8 @@
    v2  Diabetes defined only within the analysis population;
        clean results tables and a forest plot; shorter PDF report
    v3  Fixed C statistic, CI formatting, chart labels and axis ticks
+   v4  Borderline (DIQ010=3) classified as no diabetes; adults with
+       refused/don't know/missing DIQ010 and HbA1c < 6.5% excluded
 **********************************************************************/
 
 /* Show procedure output in English (remove this line if your
@@ -136,17 +138,26 @@ data nh.analysis;
 
     length AgeGroup $ 5 BMIGroup $ 15;
 
-    /* Analysis population: adults aged 20+ who were examined and
-       have both an HbA1c result and a BMI measurement */
-    InAnalysis = (RIDAGEYR >= 20 and WTMEC2YR > 0
-                  and not missing(LBXGH) and not missing(BMXBMI));
-
-    /* Diabetes (defined only within the analysis population):
-       self-reported diagnosis OR HbA1c >= 6.5% */
-    if InAnalysis = 1 then do;
+    /* Diabetes status (requires an HbA1c result)
+       Diabetes    = self-reported diagnosis OR HbA1c >= 6.5%
+       No diabetes = reported "no" or "borderline" AND HbA1c < 6.5%
+       Unknown     = refused / don't know / missing AND HbA1c < 6.5%
+       DIQ010: 1 = yes, 2 = no, 3 = borderline, 7 = refused, 9 = don't know */
+    if not missing(LBXGH) then do;
         if DIQ010 = 1 or LBXGH >= 6.5 then Diabetes = 1;
-        else Diabetes = 0;
+        else if DIQ010 in (2, 3) then Diabetes = 0;
+        else Diabetes = .;
     end;
+
+    /* Analysis population: adults aged 20+ who were examined and have
+       a known diabetes status and a BMI measurement */
+    InAnalysis = (RIDAGEYR >= 20 and WTMEC2YR > 0
+                  and not missing(Diabetes) and not missing(BMXBMI));
+
+    /* Flag adults excluded only because diabetes status is unknown */
+    ExclUnknownDM = (RIDAGEYR >= 20 and WTMEC2YR > 0
+                     and not missing(LBXGH) and not missing(BMXBMI)
+                     and missing(Diabetes));
 
     /* Age groups */
     if 20 <= RIDAGEYR < 40 then AgeGroup = "20-39";
@@ -172,6 +183,20 @@ run;
 /*====================================================================
   STEP 5. Data quality checks (unweighted)
 ====================================================================*/
+/* Answers to DIQ010 among adults 20+ with an HbA1c result */
+title "DIQ010 (Doctor Told You Have Diabetes) - Adults 20+ with HbA1c";
+proc freq data=nh.analysis;
+    where RIDAGEYR >= 20 and WTMEC2YR > 0
+          and not missing(LBXGH) and not missing(BMXBMI);
+    tables DIQ010 / missing;
+run;
+
+/* Number excluded because diabetes status is unknown */
+title "Adults Excluded Because Diabetes Status Is Unknown";
+proc freq data=nh.analysis;
+    tables ExclUnknownDM / nocum;
+run;
+
 title "Data Quality Checks - Analysis Population (Unweighted)";
 proc means data=nh.analysis n nmiss mean min max maxdec=1;
     where InAnalysis = 1;
@@ -361,7 +386,7 @@ title;
 /*====================================================================
   STEP 10. PDF report with the clean tables and figures
 ====================================================================*/
-footnote1 "Diabetes = self-reported diagnosis or HbA1c >= 6.5%.";
+footnote1 "Diabetes = self-reported diagnosis or HbA1c >= 6.5%. Borderline counted as no diabetes; unknown status excluded.";
 footnote2 "Estimates use MEC exam weights, masked variance strata and PSUs (domain: adults 20+ with HbA1c and BMI).";
 
 ods listing select none;     /* do not write extra PNG files */

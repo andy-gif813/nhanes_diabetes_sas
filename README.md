@@ -28,7 +28,7 @@ Source: CDC / National Center for Health Statistics, NHANES August 2021 – Augu
 
 ## Methods
 
-**Diabetes definition.** A participant has diabetes if they report a previous diagnosis from a doctor (`DIQ010 = 1`) **or** have HbA1c ≥ 6.5%. Including the HbA1c criterion captures undiagnosed diabetes.
+**Diabetes definition.** A participant has diabetes if they report a previous diagnosis from a doctor (`DIQ010 = 1`) **or** have HbA1c ≥ 6.5%. Including the HbA1c criterion captures undiagnosed diabetes. Participants who answered "no" or "borderline" (`DIQ010 = 2` or `3`) and have HbA1c < 6.5% are classified as not having diabetes. Participants who refused, did not know, or did not answer the question and have HbA1c < 6.5% have an unknown status and are excluded from the analysis population.
 
 **Survey design.** NHANES uses a stratified, multistage cluster sample, so simple frequencies would not represent the US population and would understate standard errors. All estimates use the SURVEY procedures with:
 
