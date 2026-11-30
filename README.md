@@ -2,8 +2,6 @@
 
 A survey-weighted analysis of diabetes in US adults using the most recent National Health and Nutrition Examination Survey (NHANES) cycle, written in **SAS**.
 
-![Weighted diabetes prevalence by age group](output/diabetes_by_age.png)
-
 ## Research question
 
 What is the prevalence of diabetes among US adults aged 20 and over, and how is diabetes associated with age, sex, race/ethnicity and body mass index (BMI)?
